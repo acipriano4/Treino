@@ -71,6 +71,17 @@ input:focus{border-color:var(--accent)}
 .day{display:flex;flex-direction:column;justify-content:center;min-width:0;position:relative;overflow-wrap:anywhere}.day strong{line-height:1.2}.day-progress{margin-top:17px;width:100%;text-align:left}.progress-track{height:5px;border-radius:20px;overflow:hidden;background:var(--line);margin:7px 0}.progress-fill{background:var(--accent);height:100%;border-radius:20px;transition:width .2s}.progress-head,.progress-date{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:11px;color:var(--muted);line-height:1.4}.progress-head b{color:var(--accent);font-weight:650;white-space:nowrap}.progress-date{font-size:11px}.day-progress.done .progress-head span{color:var(--accent)}
 .nav{flex-wrap:wrap;gap:10px}.nav>div:first-of-type{min-width:0;overflow-wrap:anywhere}.nav .start{white-space:nowrap;background:var(--accent);color:var(--accentText);border:0}.nav .edit{flex-shrink:0}.nav .cancel{color:#ffb1b1}.form-grid input.reference{color:var(--muted)}.form-grid input.confirmed{color:var(--accent)}.form-grid input.draft{color:var(--text)}.last.pending{color:var(--muted)}.session-caption{font-size:12px;color:var(--muted);margin:12px 0 0}.session-caption.confirmed{color:var(--accent)}.save:disabled{opacity:.55}.preview-nav{display:flex;align-items:center;gap:7px;margin-left:auto}.preview-nav .small-btn{min-width:44px;font-size:20px;padding:8px}.preview-nav .small-btn:disabled{opacity:.35}.preview-position{font-size:12px;color:var(--muted);white-space:nowrap}.demo-stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}.demo-stage img.pose{transition:none}.demo-stage.fallback img.pose{transition:opacity .10s linear}.days.reorder .day{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}.day.dragging{opacity:.35}.day.drag-target{outline:2px solid var(--accent);outline-offset:2px}.drag-ghost{position:fixed!important;z-index:1000;pointer-events:none;opacity:.95;box-shadow:0 10px 24px #0008;margin:0;cursor:grabbing}.day-move{display:flex;gap:6px;justify-content:center;margin-top:8px}.day-move .small-btn{min-height:44px;min-width:44px}.day-slot{min-width:0;display:flex;flex-direction:column}.day-slot .day{flex:1;width:100%}.reorder-hint{margin:12px 0 0;text-align:center;color:var(--muted);font-size:12px}.day .progress-head span{overflow-wrap:normal}.nav .title-wrap{flex:0 1 auto}.nav .back{flex:none}.demo-stage .motion-frame{opacity:0}.demo-stage .motion-frame.visible{opacity:1}.demo-caption .interpolation-note{flex-basis:100%;font-size:11px}
 @media(max-width:420px){.nav h2{font-size:24px}.nav .start{font-size:12px;padding:10px 9px}.nav .edit{font-size:12px;padding:10px 9px}.day{padding:14px}.progress-head{font-size:10px}.day-progress{margin-top:13px}.form-grid{grid-template-columns:1fr 1fr}.kg-wrap{grid-column:1/-1}.preview-nav{gap:4px}.preview-position{font-size:11px}}
+
+/* Piloto de demonstrações contínuas: só quatro exercícios do Upper A. */
+.pilot-stage{position:relative;width:100%;aspect-ratio:16/9;min-height:200px;background:#101319;overflow:hidden}
+.pilot-stage iframe{border:0;width:100%;height:100%;position:absolute;inset:0;display:block}
+.pilot-stage img{width:100%;height:100%;position:absolute;inset:0;object-fit:contain;display:block}
+.pilot-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px}
+.pilot-controls .demo-control{min-height:44px}.pilot-controls [hidden]{display:none!important}
+.pilot-controls .selected{border-color:var(--accent);color:var(--accent)}
+.pilot-note{padding:0 14px 12px;color:var(--muted);font-size:12px;line-height:1.45}
+.pilot-stage .demo-message{min-height:200px;height:100%}
+.pilot-stage .demo-message button{min-height:44px}
 </style>
 </head>
 <body>
@@ -206,7 +217,44 @@ function createMotion(pics){
  }
  return {frames:output,width:sw,height:sh};
 }
-function renderDemo(host,item){stopDemo();const id=item.media,name=item.name;const add=(tag,cls,txt,parent=host)=>node(tag,cls,txt,parent);
+// IDs of the four original Upper A items. Do not change any other exercise or record key.
+const PILOT_VIDEOS=Object.freeze({
+ 'day1__0':{media:'chest-press-machine',video:'TxhIOTTP2S0',author:'Aaron Schiavone'},
+ 'day1__1':{media:'chest-supported-dumbbell-row',video:'0-DXJiceG-0',author:'OPEX Exercise Library'},
+ 'day1__2':{media:'close-grip-lat-pulldown',video:'lmmShS3KLB4',author:'Matt Klingler'},
+ 'day1__3':{media:'incline-dumbbell-press',video:'2SU_K4-knrc',author:'Andrew Coates'}
+});
+function renderPilotVideo(host,item,clip){
+ const stage=node('div','pilot-stage',null,host),controls=node('div','pilot-controls',null,host);
+ const videoBtn=button('Vídeo','demo-control',()=>showVideo(true),controls);
+ const stillBtn=button('Posições originais','demo-control',()=>showStill(0),controls);
+ const nextBtn=button('Posição final','demo-control',()=>showStill(1-pose),controls);nextBtn.hidden=true;
+ const source=node('a','demo-link','Abrir no YouTube',controls);source.href='https://www.youtube.com/watch?v='+clip.video;source.target='_blank';source.rel='noopener noreferrer';
+ const note=node('div','pilot-note',null,host);
+ let pose=0;
+ function choose(video){videoBtn.classList.toggle('selected',video);stillBtn.classList.toggle('selected',!video);videoBtn.setAttribute('aria-pressed',String(video));stillBtn.setAttribute('aria-pressed',String(!video));nextBtn.hidden=video;}
+ function showStill(index){
+  pose=index;choose(false);stage.replaceChildren();nextBtn.textContent=pose?'Posição inicial':'Posição final';
+  const img=node('img',null,null,stage);img.alt=item.name+' — '+(pose?'posição final':'posição inicial');
+  img.onerror=()=>{if(!img.isConnected)return;stage.replaceChildren();node('div','demo-message','Imagem indisponível. Liga-te à internet para carregar a demonstração.',stage);};
+  img.src=MEDIA_BASE+clip.media+'/'+(pose?'end':'start')+'.webp';
+  note.textContent=(pose?'Posição final.':'Posição inicial.')+' Ilustração de referência · MarvinNazari/exercise-images.';
+  if(item.key==='day1__3')note.textContent+=' A ilustração usa a pega convencional; no teu treino usa a pega neutra.';
+ }
+ function showVideo(explicit){
+  choose(true);stage.replaceChildren();
+  note.textContent='Vídeo original · '+clip.author+' · reprodução em loop, quando suportada. Requer internet.';
+  if(navigator.onLine===false){showStill(0);note.textContent+=' Sem internet: o vídeo não está disponível.';return;}
+  if(!explicit&&matchMedia('(prefers-reduced-motion: reduce)').matches){const panel=node('div','demo-message',null,stage);button('Reproduzir vídeo','demo-control',()=>showVideo(true),panel);return;}
+  const iframe=node('iframe',null,null,stage);iframe.title='Demonstração de '+item.name;iframe.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';iframe.allowFullscreen=true;iframe.referrerPolicy='strict-origin-when-cross-origin';
+  // Use only the official player, without rehosting or downloading the creator's video.
+  const params=new URLSearchParams({autoplay:'1',mute:'1',playsinline:'1',loop:'1',playlist:clip.video,rel:'0',controls:'1'});
+  iframe.src='https://www.youtube-nocookie.com/embed/'+clip.video+'?'+params.toString();
+ }
+ showVideo(false);
+}
+
+function renderDemo(host,item){stopDemo();const id=item.media,name=item.name;const pilot=host===el('demo')&&PILOT_VIDEOS[item.key];if(pilot&&pilot.media===id){renderPilotVideo(host,item,pilot);return;}const add=(tag,cls,txt,parent=host)=>node(tag,cls,txt,parent);
  if(id==='copenhagen-short'){const stage=add('div','demo-message');add('strong',null,'Copenhagen Plank · joelho apoiado',stage);add('span',null,'Mantém o joelho superior apoiado no banco, não o pé.',stage);const link=add('a','demo-link','Ver demonstração da variante',stage);link.href='https://www.ucalgary.ca/shred-injuries/all-sports/soccer/copenhagen-knee-supported-hold';link.target='_blank';link.rel='noopener noreferrer';return}
  const frames=byId.get(id)?.frames||(id==='side-plank'?['hold']:['start','end']),hold=frames.length===1;
  const stage=add('div','demo-stage'),cap=add('div','demo-caption');const label=add('span',null,'A carregar as posições…',cap);

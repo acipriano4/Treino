@@ -1,4 +1,4 @@
-const CACHE='treino-v6-numerico';
+const CACHE='treino-v7-video-piloto';
 const MEDIA='treino-media-v2-cors';
 const OLD_MEDIA='treino-media-v1';
 const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
