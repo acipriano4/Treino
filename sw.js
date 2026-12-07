@@ -1,4 +1,4 @@
-const CACHE='treino-v8-posicoes-originais';
+const CACHE='treino-v9-sem-legenda-loop';
 const MEDIA='treino-media-v2-cors';
 const OLD_MEDIA='treino-media-v1';
 const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
