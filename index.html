@@ -38,15 +38,6 @@ h1{font-size:38px;line-height:1.04;margin:0 0 26px;letter-spacing:-.03em}
 .detail-card{border:1px solid var(--line);background:var(--card);border-radius:22px;overflow:hidden}
 .demo{height:270px;background:linear-gradient(180deg,#1e232b,#12151a);display:flex;align-items:center;justify-content:center;overflow:hidden}
 .demo svg{width:100%;height:100%}
-.bodyline{stroke:#f5f7f9;stroke-width:8;stroke-linecap:round;fill:none}
-.joint{fill:#f5f7f9} .weight{fill:var(--accent)}
-.move-y{animation:moveY 1.45s ease-in-out infinite alternate;transform-origin:center}
-.move-arm{animation:moveArm 1.35s ease-in-out infinite alternate;transform-origin:180px 108px}
-.move-hinge{animation:hinge 1.55s ease-in-out infinite alternate;transform-origin:180px 145px}
-@keyframes moveY{from{transform:translateY(17px)}to{transform:translateY(-20px)}}
-@keyframes moveArm{from{transform:rotate(-18deg)}to{transform:rotate(22deg)}}
-@keyframes hinge{from{transform:rotate(0deg)}to{transform:rotate(20deg)}}
-@media(prefers-reduced-motion:reduce){.move-y,.move-arm,.move-hinge{animation:none}}
 .detail{padding:18px}
 .detail h3{margin:0 0 6px;font-size:26px}
 .detail-sub{color:var(--muted);font-size:13px;margin-bottom:20px}
@@ -58,6 +49,22 @@ input:focus{border-color:var(--accent)}
 .saved-note{height:22px;text-align:center;color:var(--accent);font-size:13px;padding-top:6px}
 .home-note{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
 @media(max-width:390px){h1{font-size:34px}.day{min-height:108px;padding:15px}.day strong{font-size:19px}.demo{height:245px}.form-grid{grid-template-columns:1fr 1fr}.kg-wrap{grid-column:1/-1}}
+
+.demo{height:auto;min-height:240px;display:block;background:#101319;position:relative}
+.demo-stage{position:relative;height:270px;overflow:hidden;background:#101319}
+.demo-stage img{width:100%;height:100%;position:absolute;inset:0;object-fit:contain;display:block}
+.demo-stage img.second{opacity:0}
+.demo-stage.playing img.second{animation:poseLoop 2.8s steps(1,end) infinite}
+.demo-stage.playing img.first{animation:poseFirst 2.8s steps(1,end) infinite}
+@keyframes poseLoop{0%,100%{opacity:0}50%{opacity:1}}
+@keyframes poseFirst{0%,100%{opacity:1}50%{opacity:0}}
+.demo-caption{padding:9px 14px 12px;color:var(--muted);font-size:12px;line-height:1.45;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.demo-caption a,.demo-link{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.demo-control{background:var(--card2);border:1px solid var(--line);border-radius:8px;color:var(--text);font-size:12px;padding:8px 11px;min-height:40px}
+.demo-message{display:flex;min-height:230px;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--muted);flex-direction:column;gap:10px;font-size:14px}
+.demo-message strong{color:var(--text);font-size:16px}
+.demo-variant{padding:0 14px 12px;color:var(--muted);font-size:12px;line-height:1.5}
+@media(max-width:390px){.demo-stage{height:245px}}
 </style>
 </head>
 <body>
@@ -99,14 +106,40 @@ try{records=JSON.parse(localStorage.getItem(STORAGE)||"{}")}catch(e){records={}}
 let currentDay=null,currentIndex=null;
 const el=id=>document.getElementById(id);
 const rkey=(d,i)=>d+"__"+i;
-function persist(){try{localStorage.setItem(STORAGE,JSON.stringify(records))}catch(e){}}
+function persist(){try{localStorage.setItem(STORAGE,JSON.stringify(records));return true}catch(e){return false}}
 function show(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));el(id).classList.add("active");scrollTo(0,0)}
-function demo(kind){
- if(kind==="squat"||kind==="lower") return '<svg viewBox="0 0 360 260"><g class="move-y"><circle class="joint" cx="180" cy="58" r="15"/><path class="bodyline" d="M180 76 L180 143 M180 143 L145 205 M180 143 L215 205 M180 100 L137 125 M180 100 L223 125"/><circle class="weight" cx="131" cy="128" r="10"/><circle class="weight" cx="229" cy="128" r="10"/></g></svg>';
- if(kind==="hinge") return '<svg viewBox="0 0 360 260"><g class="move-hinge"><circle class="joint" cx="180" cy="60" r="15"/><path class="bodyline" d="M180 78 L180 145 M180 145 L150 215 M180 145 L210 215 M180 105 L145 160 M180 105 L215 160"/><circle class="weight" cx="140" cy="166" r="10"/><circle class="weight" cx="220" cy="166" r="10"/></g></svg>';
- if(kind==="core") return '<svg viewBox="0 0 360 260"><g class="move-arm"><circle class="joint" cx="112" cy="116" r="14"/><path class="bodyline" d="M128 120 L205 136 M205 136 L275 118 M205 136 L264 170 M160 127 L128 166"/><circle class="weight" cx="120" cy="173" r="9"/></g></svg>';
- if(kind==="carry") return '<svg viewBox="0 0 360 260"><g class="move-y"><circle class="joint" cx="180" cy="57" r="15"/><path class="bodyline" d="M180 75 L180 145 M180 145 L150 214 M180 145 L210 214 M180 102 L143 158 M180 102 L217 158"/><rect class="weight" x="126" y="157" width="27" height="28" rx="5"/><rect class="weight" x="207" y="157" width="27" height="28" rx="5"/></g></svg>';
- return '<svg viewBox="0 0 360 260"><circle class="joint" cx="180" cy="62" r="15"/><path class="bodyline" d="M180 80 L180 148 M180 148 L150 215 M180 148 L210 215"/><g class="move-arm"><path class="bodyline" d="M180 103 L137 134 M180 103 L223 134"/><circle class="weight" cx="130" cy="139" r="10"/><circle class="weight" cx="230" cy="139" r="10"/></g></svg>';
+const DEMO_IDS={"day1": ["chest-press-machine", "chest-supported-dumbbell-row", "close-grip-lat-pulldown", "incline-dumbbell-press", "lateral-raises", "reverse-pec-deck", "tricep-pushdowns", "biceps-curl", "pallof-press", "dead-bug"], "day2": ["hack-squat", "romanian-deadlift", "bulgarian-split-squat", "leg-curl", "leg-extension", "hip-adduction-machine", "standing-calf-raise-machine", "copenhagen-short", "cable-crunch"], "day4": ["lat-pulldown", "chest-press-machine", "single-arm-cable-row", "cable-crossover", "cable-lateral-raise", "face-pulls", "incline-dumbbell-curl", "tricep-pushdowns", "cable-external-rotation"], "day6": ["trap-bar-deadlift", "leg-press", "hip-thrusts", "reverse-lunge", "seated-leg-curl", "hip-adduction-machine", "seated-calf-raise-machine", "ab-wheel-rollout", "farmers-walk", "side-plank"]};
+const DEMO_NOTES={"day1__1": "Variante com halteres e peito apoiado.", "day1__2": "Usa a pega neutra (palmas frente a frente).", "day1__3": "Mantém as palmas frente a frente. A ilustração é da variante convencional.", "day4__1": "A ilustração mostra o padrão de chest press; usa a máquina convergente.", "day4__7": "Demonstração bilateral: faz o mesmo movimento com um braço de cada vez.", "day4__8": "A ilustração é na polia; também podes usar elástico."};
+const MEDIA_BASE="https://raw.githubusercontent.com/MarvinNazari/exercise-images/main/images/";
+function renderDemo(day,index){
+ const host=el("demo"), id=DEMO_IDS[day][index], name=PLAN[day].items[index][0];
+ host.replaceChildren();
+ function add(tag,cls,txt,parent=host){const n=document.createElement(tag);if(cls)n.className=cls;if(txt)n.textContent=txt;parent.appendChild(n);return n;}
+ if(id==="copenhagen-short"){
+  const stage=add("div","demo-message",null);
+  add("strong",null,"Copenhagen Plank · joelho apoiado",stage);
+  add("span",null,"Mantém a posição, com o joelho superior no banco, não o pé.",stage);
+  const link=add("a","demo-link","Ver demonstração da versão correta",stage);
+  link.href="https://www.ucalgary.ca/shred-injuries/all-sports/soccer/copenhagen-knee-supported-hold";link.target="_blank";link.rel="noopener noreferrer";
+  return;
+ }
+ const hold=id==="side-plank";
+ const stage=add("div","demo-stage",null);
+ const cap=add("div","demo-caption",null);
+ const label=add("span",null,hold?"Posição isométrica":"A carregar as posições…",cap);
+ let paused=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const control=hold?null:add("button","demo-control",paused?"Reproduzir":"Pausar",cap);
+ if(control){control.type="button";control.disabled=true;control.onclick=()=>{paused=!paused;stage.classList.toggle("playing",!paused);control.textContent=paused?"Reproduzir":"Pausar";};}
+ const credit=add("a",null,"Fonte das ilustrações",cap);credit.href="https://github.com/MarvinNazari/exercise-images";credit.target="_blank";credit.rel="noopener noreferrer";
+ const note=DEMO_NOTES[day+"__"+index];if(note)add("div","demo-variant",note);
+ const frames=hold?["hold"]:["start","end"];
+ let ready=0, failed=false;
+ frames.forEach((frame,i)=>{
+  const img=add("img",i?"second":"first",null,stage);img.alt=name+(hold?" — posição":" — "+(i?"posição final":"posição inicial"));
+  img.onload=()=>{if(failed)return;ready++;if(ready===frames.length){label.textContent=hold?"Manter a posição":"Início ↔ fim · em loop";if(control){control.disabled=false;stage.classList.toggle("playing",!paused);}}};
+  img.onerror=()=>{if(failed)return;failed=true;stage.classList.remove("playing");stage.replaceChildren();const msg=add("div","demo-message","Demonstração indisponível. Liga-te à internet e volta a abrir este exercício.",stage);label.textContent="";if(control)control.remove();};
+  img.src=MEDIA_BASE+id+"/"+frame+".webp";
+ });
 }
 function renderHome(){
  const box=el("days");box.innerHTML="";
@@ -122,13 +155,13 @@ function openDay(day){
 }
 function openExercise(day,index){
  currentDay=day;currentIndex=index;const d=PLAN[day],item=d.items[index],rec=records[rkey(day,index)]||{};
- el("exerciseDay").textContent=d.label+" · "+d.title;el("exerciseName").textContent=item[0];el("exerciseTarget").textContent="Objetivo: "+item[1]+" · demonstração em loop";
- el("demo").innerHTML=demo(item[2]);el("sets").value=rec.sets||"";el("reps").value=rec.reps||"";el("kg").value=rec.kg||"";el("savedNote").textContent="";show("exercisePage")
+ el("exerciseDay").textContent=d.label+" · "+d.title;el("exerciseName").textContent=item[0];el("exerciseTarget").textContent="Objetivo: "+item[1];
+ renderDemo(day,index);el("sets").value=rec.sets||"";el("reps").value=rec.reps||"";el("kg").value=rec.kg||"";el("savedNote").textContent="";show("exercisePage")
 }
 el("save").onclick=()=>{let sets=el("sets").value.trim(),reps=el("reps").value.trim(),kg=el("kg").value.trim().replace(",",".");
  if(!sets&&!reps&&!kg){el("savedNote").textContent="Preenche pelo menos um valor.";return}
  if(kg&&!isNaN(Number(kg)))kg=String(Number(kg));
- records[rkey(currentDay,currentIndex)]={sets,reps,kg,updatedAt:new Date().toISOString()};persist();el("savedNote").textContent="Guardado.";setTimeout(()=>openDay(currentDay),350)
+ const k=rkey(currentDay,currentIndex),old=records[k];records[k]={sets,reps,kg,updatedAt:new Date().toISOString()};if(!persist()){if(old)records[k]=old;else delete records[k];el("savedNote").textContent="Não foi possível guardar neste dispositivo.";return}el("savedNote").textContent="Guardado.";setTimeout(()=>openDay(currentDay),350)
 };
 el("backHome").onclick=()=>show("home");el("backDay").onclick=()=>openDay(currentDay);
 renderHome();
