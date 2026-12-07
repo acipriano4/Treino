@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0f12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Treino">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>Treino</title>
+<style>
+:root{--bg:#0d0f12;--card:#16191f;--card2:#1d2128;--line:#2b3039;--text:#f4f6f8;--muted:#9aa3ae;--accent:#d9ff63;--accentText:#11150a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif}
+body{min-height:100vh;-webkit-font-smoothing:antialiased}
+button,input{font:inherit}
+button{-webkit-tap-highlight-color:transparent}
+.app{max-width:760px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 22px) 18px calc(env(safe-area-inset-bottom) + 38px)}
+.page{display:none} .page.active{display:block}
+.eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:4px 0 8px}
+h1{font-size:38px;line-height:1.04;margin:0 0 26px;letter-spacing:-.03em}
+.days{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.day{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:20px;min-height:118px;padding:18px;text-align:left}
+.day small{display:block;color:var(--muted);font-size:12px;margin-bottom:9px}
+.day strong{font-size:21px}
+.nav{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.back{border:1px solid var(--line);background:var(--card);color:var(--text);width:46px;height:46px;border-radius:15px;font-size:23px}
+.nav small{display:block;color:var(--muted);font-size:12px;margin-bottom:2px}
+.nav h2{margin:0;font-size:28px}
+.list{display:flex;flex-direction:column;gap:10px}
+.exercise{width:100%;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:17px;padding:15px 14px;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:14px}
+.exercise-name{font-size:16px;font-weight:650;line-height:1.25}
+.target{color:var(--muted);font-size:13px;margin-top:6px}
+.last{min-width:106px;text-align:right;font-size:13px;line-height:1.45;color:var(--accent)}
+.last.empty{color:var(--muted)}
+.detail-card{border:1px solid var(--line);background:var(--card);border-radius:22px;overflow:hidden}
+.demo{height:270px;background:linear-gradient(180deg,#1e232b,#12151a);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.demo svg{width:100%;height:100%}
+.bodyline{stroke:#f5f7f9;stroke-width:8;stroke-linecap:round;fill:none}
+.joint{fill:#f5f7f9} .weight{fill:var(--accent)}
+.move-y{animation:moveY 1.45s ease-in-out infinite alternate;transform-origin:center}
+.move-arm{animation:moveArm 1.35s ease-in-out infinite alternate;transform-origin:180px 108px}
+.move-hinge{animation:hinge 1.55s ease-in-out infinite alternate;transform-origin:180px 145px}
+@keyframes moveY{from{transform:translateY(17px)}to{transform:translateY(-20px)}}
+@keyframes moveArm{from{transform:rotate(-18deg)}to{transform:rotate(22deg)}}
+@keyframes hinge{from{transform:rotate(0deg)}to{transform:rotate(20deg)}}
+@media(prefers-reduced-motion:reduce){.move-y,.move-arm,.move-hinge{animation:none}}
+.detail{padding:18px}
+.detail h3{margin:0 0 6px;font-size:26px}
+.detail-sub{color:var(--muted);font-size:13px;margin-bottom:20px}
+.form-grid{display:grid;grid-template-columns:.75fr .75fr 1fr;gap:10px}
+label{display:block;color:var(--muted);font-size:12px;margin:0 0 7px 2px}
+input{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:13px;padding:14px 12px;font-size:17px;outline:none}
+input:focus{border-color:var(--accent)}
+.save{width:100%;border:0;border-radius:15px;background:var(--accent);color:var(--accentText);padding:16px 14px;font-weight:800;margin-top:14px}
+.saved-note{height:22px;text-align:center;color:var(--accent);font-size:13px;padding-top:6px}
+.home-note{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
+@media(max-width:390px){h1{font-size:34px}.day{min-height:108px;padding:15px}.day strong{font-size:19px}.demo{height:245px}.form-grid{grid-template-columns:1fr 1fr}.kg-wrap{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<main class="app">
+<section id="home" class="page active">
+  <div class="eyebrow">Plano de treino</div>
+  <h1>Escolhe o treino</h1>
+  <div id="days" class="days"></div>
+  <div class="home-note">O último registo de cada exercício fica guardado neste iPhone.</div>
+</section>
+<section id="dayPage" class="page">
+  <div class="nav"><button id="backHome" class="back" type="button">‹</button><div><small id="dayLabel"></small><h2 id="dayTitle"></h2></div></div>
+  <div id="exerciseList" class="list"></div>
+</section>
+<section id="exercisePage" class="page">
+  <div class="nav"><button id="backDay" class="back" type="button">‹</button><div><small id="exerciseDay"></small><h2>Exercício</h2></div></div>
+  <div class="detail-card">
+    <div id="demo" class="demo"></div>
+    <div class="detail">
+      <h3 id="exerciseName"></h3>
+      <div id="exerciseTarget" class="detail-sub"></div>
+      <div class="form-grid">
+        <div><label for="sets">Séries</label><input id="sets" type="number" min="1" max="20" inputmode="numeric" placeholder="3"></div>
+        <div><label for="reps">Reps</label><input id="reps" type="text" inputmode="text" placeholder="10"></div>
+        <div class="kg-wrap"><label for="kg">KG</label><input id="kg" type="text" inputmode="decimal" placeholder="70"></div>
+      </div>
+      <button id="save" class="save" type="button">Guardar</button>
+      <div id="savedNote" class="saved-note"></div>
+    </div>
+  </div>
+</section>
+</main>
+<script>
+(function(){
+const PLAN={"day1": {"label": "Dia 1", "title": "Upper A", "items": [["Chest Press máquina", "3 × 8–12", "push"], ["Remada apoiada no peito", "4 × 8–12", "pull"], ["Lat Pulldown · pega neutra", "3 × 8–12", "pull"], ["Supino inclinado com halteres · pega neutra", "3 × 8–12", "push"], ["Elevação lateral com halteres", "3 × 12–20", "arms"], ["Reverse Pec Deck", "3 × 12–20", "pull"], ["Tríceps na polia com corda", "3 × 10–15", "arms"], ["Curl de bíceps com halteres", "3 × 10–15", "arms"], ["Pallof Press", "3 × 10–12 / lado", "core"], ["Dead Bug", "3 × 8–12 / lado", "core"]]}, "day2": {"label": "Dia 2", "title": "Lower A", "items": [["Hack Squat", "4 × 8–12", "squat"], ["Romanian Deadlift", "3 × 8–10", "hinge"], ["Bulgarian Split Squat", "3 × 8–12 / perna", "squat"], ["Leg Curl", "3 × 10–15", "lower"], ["Leg Extension", "3 × 10–15", "lower"], ["Adductor Machine", "3 × 12–15", "lower"], ["Gémeos em pé / máquina", "4 × 10–15", "lower"], ["Copenhagen Plank", "2 × 15–30 s / lado", "core"], ["Cable Crunch", "3 × 10–15", "core"]]}, "day4": {"label": "Dia 4", "title": "Upper B", "items": [["Lat Pulldown", "4 × 8–12", "pull"], ["Chest Press convergente", "3 × 8–12", "push"], ["Remada unilateral na polia", "3 × 10–12 / lado", "pull"], ["Cable Fly", "3 × 12–15", "push"], ["Elevação lateral na polia", "3 × 12–20", "arms"], ["Face Pull", "3 × 12–20", "pull"], ["Curl de bíceps inclinado", "3 × 10–15", "arms"], ["Tríceps unilateral na polia", "3 × 10–15", "arms"], ["Rotação externa na polia / elástico", "2 × 15–20 / lado", "arms"]]}, "day6": {"label": "Dia 6", "title": "Lower B", "items": [["Trap Bar Deadlift", "3 × 5–8", "hinge"], ["Leg Press", "3 × 10–15", "squat"], ["Hip Thrust", "3 × 8–12", "hinge"], ["Reverse Lunge", "3 × 8–12 / perna", "squat"], ["Leg Curl sentado", "3 × 10–15", "lower"], ["Adductor Machine", "3 × 12–15", "lower"], ["Gémeos sentado", "3 × 12–20", "lower"], ["Ab Wheel", "3 × 6–12", "core"], ["Farmer’s Carry", "3 × 30–40 m", "carry"], ["Side Plank", "2 × 30–45 s / lado", "core"]]}};
+const STORAGE="treino-registos-v2";
+let records={};
+try{records=JSON.parse(localStorage.getItem(STORAGE)||"{}")}catch(e){records={}}
+let currentDay=null,currentIndex=null;
+const el=id=>document.getElementById(id);
+const rkey=(d,i)=>d+"__"+i;
+function persist(){try{localStorage.setItem(STORAGE,JSON.stringify(records))}catch(e){}}
+function show(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));el(id).classList.add("active");scrollTo(0,0)}
+function demo(kind){
+ if(kind==="squat"||kind==="lower") return '<svg viewBox="0 0 360 260"><g class="move-y"><circle class="joint" cx="180" cy="58" r="15"/><path class="bodyline" d="M180 76 L180 143 M180 143 L145 205 M180 143 L215 205 M180 100 L137 125 M180 100 L223 125"/><circle class="weight" cx="131" cy="128" r="10"/><circle class="weight" cx="229" cy="128" r="10"/></g></svg>';
+ if(kind==="hinge") return '<svg viewBox="0 0 360 260"><g class="move-hinge"><circle class="joint" cx="180" cy="60" r="15"/><path class="bodyline" d="M180 78 L180 145 M180 145 L150 215 M180 145 L210 215 M180 105 L145 160 M180 105 L215 160"/><circle class="weight" cx="140" cy="166" r="10"/><circle class="weight" cx="220" cy="166" r="10"/></g></svg>';
+ if(kind==="core") return '<svg viewBox="0 0 360 260"><g class="move-arm"><circle class="joint" cx="112" cy="116" r="14"/><path class="bodyline" d="M128 120 L205 136 M205 136 L275 118 M205 136 L264 170 M160 127 L128 166"/><circle class="weight" cx="120" cy="173" r="9"/></g></svg>';
+ if(kind==="carry") return '<svg viewBox="0 0 360 260"><g class="move-y"><circle class="joint" cx="180" cy="57" r="15"/><path class="bodyline" d="M180 75 L180 145 M180 145 L150 214 M180 145 L210 214 M180 102 L143 158 M180 102 L217 158"/><rect class="weight" x="126" y="157" width="27" height="28" rx="5"/><rect class="weight" x="207" y="157" width="27" height="28" rx="5"/></g></svg>';
+ return '<svg viewBox="0 0 360 260"><circle class="joint" cx="180" cy="62" r="15"/><path class="bodyline" d="M180 80 L180 148 M180 148 L150 215 M180 148 L210 215"/><g class="move-arm"><path class="bodyline" d="M180 103 L137 134 M180 103 L223 134"/><circle class="weight" cx="130" cy="139" r="10"/><circle class="weight" cx="230" cy="139" r="10"/></g></svg>';
+}
+function renderHome(){
+ const box=el("days");box.innerHTML="";
+ Object.entries(PLAN).forEach(([id,d])=>{const b=document.createElement("button");b.type="button";b.className="day";b.innerHTML="<small>"+d.label+"</small><strong>"+d.title+"</strong>";b.onclick=()=>openDay(id);box.appendChild(b)})
+}
+function openDay(day){
+ currentDay=day;const d=PLAN[day];el("dayLabel").textContent=d.label;el("dayTitle").textContent=d.title;const list=el("exerciseList");list.innerHTML="";
+ d.items.forEach((item,index)=>{const rec=records[rkey(day,index)];const b=document.createElement("button");b.type="button";b.className="exercise";
+ const left=document.createElement("div");left.style.minWidth="0";left.innerHTML='<div class="exercise-name">'+item[0]+'</div><div class="target">Objetivo: '+item[1]+'</div>';
+ const right=document.createElement("div");right.className=rec?"last":"last empty";
+ if(rec){right.innerHTML=(rec.sets||"—")+" × "+(rec.reps||"—")+"<br>"+(rec.kg?rec.kg+" kg":"—")}else right.textContent="Registar";
+ b.append(left,right);b.onclick=()=>openExercise(day,index);list.appendChild(b)});show("dayPage")
+}
+function openExercise(day,index){
+ currentDay=day;currentIndex=index;const d=PLAN[day],item=d.items[index],rec=records[rkey(day,index)]||{};
+ el("exerciseDay").textContent=d.label+" · "+d.title;el("exerciseName").textContent=item[0];el("exerciseTarget").textContent="Objetivo: "+item[1]+" · demonstração em loop";
+ el("demo").innerHTML=demo(item[2]);el("sets").value=rec.sets||"";el("reps").value=rec.reps||"";el("kg").value=rec.kg||"";el("savedNote").textContent="";show("exercisePage")
+}
+el("save").onclick=()=>{let sets=el("sets").value.trim(),reps=el("reps").value.trim(),kg=el("kg").value.trim().replace(",",".");
+ if(!sets&&!reps&&!kg){el("savedNote").textContent="Preenche pelo menos um valor.";return}
+ if(kg&&!isNaN(Number(kg)))kg=String(Number(kg));
+ records[rkey(currentDay,currentIndex)]={sets,reps,kg,updatedAt:new Date().toISOString()};persist();el("savedNote").textContent="Guardado.";setTimeout(()=>openDay(currentDay),350)
+};
+el("backHome").onclick=()=>show("home");el("backDay").onclick=()=>openDay(currentDay);
+renderHome();
+if("serviceWorker"in navigator&&location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(()=>{});
+})();
+</script>
+</body></html>
